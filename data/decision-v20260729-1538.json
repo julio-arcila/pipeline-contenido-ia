@@ -1,0 +1,60 @@
+{
+  "video_id": "v20260729-1538",
+  "arm": "curiosidades-historia:fmt-shorts-hook3",
+  "bandit_mode": "exploit",
+  "ts": 1785357564.8236978,
+  "models": {
+    "llm": "opencode-go/kimi-k2.6",
+    "video": "fal-ai/ltxv-13b-098-distilled",
+    "tts": "edge-tts",
+    "thumb": "pillow"
+  },
+  "title_es": "La Mentira de la Gripe Española",
+  "hook_es": "La gripe española no vino de España. Te mintieron durante cien años.",
+  "angle": "Revisión histórica contraria: desmontar el origen del nombre de la pandemia de 1918 para revelar que España fue el único país honesto, no el culpable.",
+  "script": [
+    {
+      "beat": "hook",
+      "vo_es": "La gripe española no vino de España. Te mintieron durante cien años.",
+      "visual_prompt_en": "Extreme close-up of a vintage 1918 newspaper with the headline 'SPANISH FLU' in bold letters, the paper crumbles and burns from the center outward revealing a large question mark, dramatic sepia lighting with floating dust particles, cinematic macro shot",
+      "sec": 3
+    },
+    {
+      "beat": "context",
+      "vo_es": "Es 1918. El mundo está en guerra. Una enfermedad mortal se propaga entre los soldados.",
+      "visual_prompt_en": "1918 wartime archival aesthetic, silhouettes of soldiers marching through foggy trenches, nurses in vintage gas masks treating patients in a dimly lit field hospital, black and white with subtle sepia tone, grainy documentary style",
+      "sec": 12
+    },
+    {
+      "beat": "contrarian-reveal",
+      "vo_es": "Pero los países en guerra censuraban la noticia para no bajar la moral. España era neutral, y sus periódicos hablaban libremente. El mundo le puso su nombre.",
+      "visual_prompt_en": "Animated vintage map of Europe 1918, countries at war shown in dark grey with censorship black bars over their newspapers, Spain glowing in warm amber light with newspapers flying out freely, old printing press wheels spinning, graphic motion design with paper texture",
+      "sec": 15
+    },
+    {
+      "beat": "origin",
+      "vo_es": "La verdad es que el primer brote registrado fue en un campo militar de Estados Unidos. Los soldados lo llevaron a Europa. España solo fue la única que no calló.",
+      "visual_prompt_en": "Aerial shot transitioning from American heartland farmlands to a 1918 military training camp with rows of white tents, ghostly virus particles floating in the air, soldiers in period uniforms boarding a vintage steamship, desaturated color palette with floating embers",
+      "sec": 12
+    },
+    {
+      "beat": "loop",
+      "vo_es": "¿Sabías esto? Comenta mentira si te sorprendió.",
+      "visual_prompt_en": "Bold 3D text 'MENTIRA' shatters like glass over a blurred vintage medical background, subtle notification bell icon and finger tap motion graphic in the corner, red and sepia color scheme, fast energetic cut",
+      "sec": 3
+    }
+  ],
+  "lang": "es",
+  "target_length_sec": 45,
+  "tags": [
+    "curiosidades",
+    "historia",
+    "mitos históricos",
+    "gripe española",
+    "datos curiosos",
+    "españa",
+    "1918",
+    "revision histórica"
+  ],
+  "description_es": "¿Sabías que la gripe española no comenzó en España? En este vídeo desmontamos el mito de su nombre y revelamos por qué el mundo culpó a un país inocente. Una curiosidad histórica que cambiará tu perspectiva sobre 1918."
+}

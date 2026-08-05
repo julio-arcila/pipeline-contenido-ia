@@ -1,0 +1,2 @@
+# Optional extras — install only if needed
+faster-whisper>=1.1.0     # A6 fallback: local transcription when a video has no subtitles (CPU ok, ~1GB models)

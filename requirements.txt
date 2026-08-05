@@ -1,0 +1,10 @@
+# Core (free/cheap stack) — install in .venv
+yt-dlp>=2025.1.1          # A1/A4/A6: scraping + subtitles (replaces Apify/Firecrawl/VidIQ/Transcript API)
+edge-tts>=7.0.0           # D2/F3: free neural TTS + dubbing (replaces ElevenLabs)
+imageio-ffmpeg>=0.5.1     # E1: static ffmpeg binary inside venv (replaces Shotstack/Remotion)
+pytrends>=4.9.2           # A2: Google Trends (free)
+requests>=2.32.0          # A5: Reddit JSON API mining
+pillow>=11.0.0            # D4: thumbnail compose + A/B variants
+google-api-python-client>=2.150.0  # F1/G1: YouTube Data + Analytics API (free quota)
+google-auth-oauthlib>=1.2.0        # OAuth for YT upload
+fal-client>=0.5.6         # D1: pay-per-use video gen (only paid piece; dry-run without key)

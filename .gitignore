@@ -1,0 +1,13 @@
+.venv/
+.env
+secrets/
+data/*.db
+data/subs/
+# per-video workdirs (mp3/mp4/segments); keep decision JSONs
+data/*/
+out/
+logs/
+assets/music/*.mp3
+__pycache__/
+*.pyc
+.DS_Store

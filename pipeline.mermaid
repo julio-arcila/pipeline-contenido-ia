@@ -1,0 +1,83 @@
+flowchart TD
+
+    subgraph S1["1 · DETECCIÓN DE SEÑALES — $0"]
+        A1["Scraping contenido exitoso<br/><b>yt-dlp</b> (era Apify · Firecrawl)"]
+        A2["Demanda vs oferta<br/><b>pytrends</b> geo US/ES (era VidIQ)"]
+        A3["Arbitraje plataformas/idiomas<br/>slopes Trends + conteo oferta ES"]
+        A4["Velocidad canales pequeños<br/>ratio views/subs 48-72h vía yt-dlp"]
+        A5["Minería Reddit<br/>JSON anónimo + <b>deepseek-v4-flash</b>"]
+        A6["Transcripciones<br/>yt-dlp subs → faster-whisper local"]
+    end
+
+    subgraph S2["2 · CEREBRO: LLM WIKI"]
+        B1["wiki/sources/ crudos<br/>(inmutables, hash)"]
+        B2["Wiki markdown<br/>(patrones · nichos · formatos)"]
+        B3["Esquema CLAUDE.md<br/>+ index.md + log.md"]
+        B4["lint_wiki.py<br/>TTL puro Python + LLM barato"]
+        B1 --> B2
+        B3 -.-> B2
+        B4 -.-> B2
+    end
+
+    subgraph S3["3 · DECISIÓN — OpenCode"]
+        C1["<b>OpenCode · kimi-k2.6</b><br/>elige: nicho · formato · guion<br/>(era Claude API)"]
+        C2["Bandit ε-greedy SQLite<br/>(80% probado · 20% nuevo)"]
+        C3["Router de modelos por pieza<br/>LTX volumen → Kling narrativa<br/>+ guarda MAX_VIDEO_COST_USD"]
+        C1 --> C2 --> C3
+    end
+
+    subgraph S4["4 · PRODUCCIÓN"]
+        D1["Video: <b>LTX ~$0.02/s</b> por defecto<br/>Kling solo si hay diálogo<br/>dry-run sin FAL_KEY"]
+        D2["Voz: <b>edge-tts</b> (era ElevenLabs)"]
+        D3["Música: <b>YT Audio Library / CC-BY</b><br/>cero Content ID (era Suno)"]
+        D4["Miniaturas: <b>Pillow</b> A/B +<br/>YT Test & Compare (era ThumbnailTest)"]
+    end
+
+    subgraph S5["5 · ENSAMBLAJE — $0"]
+        E1["<b>FFmpeg local</b> (imageio-ffmpeg)<br/>cortes · subtítulos · ducking · loudnorm<br/>(era Shotstack/Remotion)"]
+        E2["Metadatos SEO<br/>LLM rol cheap"]
+    end
+
+    subgraph S6["6 · PUBLICACIÓN"]
+        F1["YouTube Data API<br/>subida resumible · programación"]
+        F2["containsSyntheticMedia=true<br/>(cumplimiento políticas)"]
+        F3["Multi-idioma: LLM traduce +<br/>edge-tts por idioma · pistas en Studio"]
+    end
+
+    subgraph S7["7 · BUCLE DE RETORNO"]
+        G1["YouTube Analytics API<br/>retención · CTR · RPM"]
+        G2["SQLite costs<br/>tokens + segundos + unidades API"]
+        G3["P&L neto db.pnl()<br/>por formato y nicho"]
+        G1 --> G3
+        G2 --> G3
+    end
+
+    subgraph S0["INFRAESTRUCTURA — $0"]
+        H1["<b>run.sh + cron</b> · SQLite jobs<br/>reintentos · logs · ntfy.sh<br/>(era n8n/Temporal)"]
+        H2["Git (versionado wiki)"]
+    end
+
+    S1 --> B1
+    B2 --> C1
+    C3 --> D1
+    C3 --> D2
+    C3 --> D3
+    C3 --> D4
+    D1 --> E1
+    D2 --> E1
+    D3 --> E1
+    D4 --> F1
+    E1 --> E2 --> F1
+    F1 --> F2
+    F1 --> F3
+    F1 --> G1
+    G3 -->|"datos propios<br/>alimentan la wiki"| B1
+    G3 -->|"reward neto USD"| C2
+    H1 -.->|"ejecuta y vigila"| S4
+    H1 -.-> S5
+    H1 -.-> S6
+
+    style S2 fill:#1a4d2e,color:#fff
+    style S7 fill:#4d1a1a,color:#fff
+    style G3 fill:#7a2e2e,color:#fff
+    style B2 fill:#2e7a4d,color:#fff

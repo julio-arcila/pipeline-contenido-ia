@@ -1,0 +1,6 @@
+# crontab -e  (replaces n8n scheduling — launchd also fine)
+# Signals every 6h, one full production daily at 09:00, analytics nightly, wiki lint weekly
+15 */6 * * *  cd /Users/mac/Projects/Opencode-Julio && ./run.sh signals >> logs/cron.log 2>&1
+0  9 * * *    cd /Users/mac/Projects/Opencode-Julio && ./run.sh daily   >> logs/cron.log 2>&1
+0 23 * * *    cd /Users/mac/Projects/Opencode-Julio && ./run.sh analytics >> logs/cron.log 2>&1
+30  3 * * 0   cd /Users/mac/Projects/Opencode-Julio && ./run.sh lint --fix >> logs/cron.log 2>&1
