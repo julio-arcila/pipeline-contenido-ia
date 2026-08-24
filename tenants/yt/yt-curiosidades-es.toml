@@ -1,0 +1,25 @@
+# Tenant: Spanish history-curiosities Shorts channel (tenant #1, migrated from v1 layout)
+id = "yt-curiosidades-es"
+type = "yt-shorts"
+query = "curiosidades historia"
+lang = "es"
+niche = "curiosidades-historia"
+vertical = "history"        # brain cluster: verticals/history shared across history channels
+enabled = true
+
+[budgets]
+max_video_cost_usd = 2.0    # hard per-video guard for fal.ai video gen
+daily_llm_usd = 0.0         # 0 = unlimited (fine while opencode-go free tier)
+
+[models]
+llm_cheap = "opencode-go/deepseek-v4-flash"
+llm_balanced = "opencode-go/kimi-k2.6"
+llm_strong = "opencode-go/glm-5.2"
+video_volume = "fal-ai/ltxv-13b-098-distilled"
+video_narrative = "fal-ai/kling-video/v2.5-turbo/pro/text-to-video"
+video_dialogue = "fal-ai/veo3.1/fast"
+tts = "edge-tts"
+thumb = "pillow"
+
+[schedule]
+daily_every_hours = 20      # scheduler tick enqueues `daily` if none succeeded in this window

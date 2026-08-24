@@ -6,7 +6,6 @@ on:
 permissions:
   contents: read
   pull-requests: write
-  models: read
 
 jobs:
   review:
@@ -16,4 +15,5 @@ jobs:
       - uses: julio-arcila/ai-code-review-action@v1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          api-key: ${{ secrets.OPENROUTER_KEY }}
           fail-on: high

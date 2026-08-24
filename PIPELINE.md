@@ -55,13 +55,23 @@ components for free/cheap ones, terminal-first (no n8n), orchestrated by OpenCod
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 cp .env.example .env          # optional: FAL_KEY, NTFY_TOPIC
-./run.sh auth                 # one-time YouTube OAuth (wizard opens Google console pages)
-./run.sh fal-auth --test-clip # fal.ai key: free validation + one real 4s clip (~$0.08)
-./run.sh signals "curiosidades historia"
-./run.sh decide               # -> data/decision-<id>.json
-./run.sh produce  data/decision-<id>.json
-./run.sh assemble data/decision-<id>.json
-./run.sh publish  <id>        # uploads private/scheduled w/ synthetic-content flag
-./run.sh analytics && ./run.sh status
+./run.sh yt-curiosidades-es auth                 # one-time YouTube OAuth (per tenant)
+./run.sh yt-curiosidades-es fal-auth --test-clip # fal.ai key: free validation + one real 4s clip (~$0.08)
+./run.sh yt-curiosidades-es signals              # query comes from the tenant TOML
+./run.sh yt-curiosidades-es decide               # -> runtime/tenants/<id>/data/decision-<id>.json
+./run.sh yt-curiosidades-es produce  <id>
+./run.sh yt-curiosidades-es assemble <id>
+./run.sh yt-curiosidades-es publish  <id>        # uploads private/scheduled w/ synthetic-content flag
+./run.sh yt-curiosidades-es analytics && ./run.sh yt-curiosidades-es status
 crontab crontab.example       # automation (replaces n8n)
 ```
+
+## Factory layout (multi-tenant)
+- `platform/` — control plane: `scheduler.py` (job queue + workers + DLQ), `registry.py`
+  (tenant registry), `lint_wiki.py`, `core/` (paths, config, tenant DB, LLM gateway w/ budget caps)
+- `pipelines/<type>/` — stage code per pipeline type (yt-shorts today; web-pages next)
+- `tenants/**/*.toml` — one file per channel/site: niche, lang, budgets, models, schedule
+- `brain/` — shared schema (`CLAUDE.md`), `global|verticals/` shared learning, `tenants/<id>/` per-channel wiki
+- `runtime/` — gitignored state: `platform.db` (jobs+registry) + `tenants/<id>/{data,out,logs}`
+- `secrets/<id>/` — per-tenant credentials (gitignored)
+- New channel: `./run.sh onboard --id yt-<slug> --type yt-shorts --niche <n> --query "<q>" --lang es`
