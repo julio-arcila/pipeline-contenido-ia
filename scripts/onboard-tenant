@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Onboard a new tenant (channel / site / funnel) in one command.
+
+  scripts/onboard-tenant --id yt-history-en --type yt-shorts --niche history \\
+      --query "history facts" --lang en --vertical history
+
+Creates: tenant TOML, brain scaffold, runtime dirs, secrets dir; syncs the
+registry; prints next steps. New channel = 5 minutes, zero code.
+"""
+import argparse, sys, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "platform" / "core"))
+import paths, platform_db as pdb  # noqa: E402
+
+TOML = '''id = "{id}"
+type = "{type}"
+query = "{query}"
+lang = "{lang}"
+niche = "{niche}"
+vertical = "{vertical}"
+enabled = true
+
+[budgets]
+max_video_cost_usd = 2.0
+daily_llm_usd = 0.0
+
+[models]
+llm_cheap = "opencode-go/deepseek-v4-flash"
+llm_balanced = "opencode-go/kimi-k2.6"
+video_volume = "fal-ai/ltxv-13b-098-distilled"
+tts = "edge-tts"
+thumb = "pillow"
+
+[schedule]
+daily_every_hours = 20
+'''
+
+INDEX = """# Wiki Index — {id}
+
+## Patterns (active)
+| id | pattern | confidence | last_validated |
+|----|---------|-----------|----------------|
+
+## Niches
+| id | demand | supply | rpm_est | status |
+|----|--------|--------|---------|--------|
+| (pending first signals run) | | | | |
+
+## Formats
+| id | length | cost_est | structure |
+|----|--------|----------|-----------|
+| fmt-shorts-hook3 | 30-45s | ~$0.30 | hook→3 beats→loop |
+
+## Sources
+See `sources/` (immutable, hash-addressed). Count grows each signals run.
+"""
+
+LOG = """# Decision Log (append-only) — {id}
+
+| date | decision | arm | model | cost_usd | outcome |
+|------|----------|-----|-------|----------|---------|
+"""
+
+# tenant id prefix -> tenants/ subfolder
+KIND = {"yt": "yt", "web": "web", "funnel": "funnels"}
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Onboard a new tenant into the factory")
+    ap.add_argument("--id", required=True, help="tenant id, e.g. yt-history-en")
+    ap.add_argument("--type", required=True, help="pipeline type: yt-shorts | web-pages | ...")
+    ap.add_argument("--niche", required=True, help="niche slug, e.g. curiosidades-historia")
+    ap.add_argument("--query", required=True, help="signals search query")
+    ap.add_argument("--lang", default="es")
+    ap.add_argument("--vertical", default="", help="brain vertical cluster (shared learning)")
+    args = ap.parse_args()
+
+    if not (ROOT / "pipelines" / args.type).is_dir():
+        sys.exit(f"unknown pipeline type '{args.type}' — available: "
+                 + ", ".join(p.name for p in (ROOT / "pipelines").iterdir()
+                             if p.is_dir() and not p.name.startswith("_")))
+    if args.id in paths.tenant_ids():
+        sys.exit(f"tenant '{args.id}' already exists")
+
+    kind = KIND.get(args.id.split("-")[0], "misc")
+    toml_path = ROOT / "tenants" / kind / f"{args.id}.toml"
+    toml_path.parent.mkdir(parents=True, exist_ok=True)
+    toml_path.write_text(TOML.format(id=args.id, type=args.type, query=args.query,
+                                     lang=args.lang, niche=args.niche,
+                                     vertical=args.vertical or args.niche))
+
+    brain = paths.brain_dir(args.id)
+    for d in ("patterns", "niches", "formats", "sources"):
+        (brain / d).mkdir(parents=True, exist_ok=True)
+    (brain / "index.md").write_text(INDEX.format(id=args.id))
+    (brain / "log.md").write_text(LOG.format(id=args.id))
+
+    for d in ("data", "out", "logs"):
+        (paths.runtime_dir(args.id) / d).mkdir(parents=True, exist_ok=True)
+    sd = paths.secrets_dir(args.id)
+    sd.chmod(0o700)
+
+    sys.path.insert(0, str(ROOT / "platform"))
+    import registry
+    pdb.conn()
+    registry.sync()
+
+    print(f"""
+✓ tenant '{args.id}' onboarded
+  config    {toml_path.relative_to(ROOT)}
+  brain     {brain.relative_to(ROOT)}/
+  runtime   {paths.runtime_dir(args.id).relative_to(ROOT)}/{{data,out,logs}}
+  secrets   {sd.relative_to(ROOT)}/  (chmod 700)
+
+Next steps ({args.type}):
+  1. ./run.sh {args.id} auth                 # YouTube OAuth for this channel
+  2. ./run.sh {args.id} signals              # first signals run
+  3. ./run.sh {args.id} daily                # first video (dry-run without FAL_KEY)
+  4. cron/daemon: .venv/bin/python platform/scheduler.py --daemon
+""")
+
+
+if __name__ == "__main__":
+    main()
